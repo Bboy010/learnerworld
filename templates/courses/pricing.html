@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Tarifs — LearnerWorld{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════ BANNIÈRE PROMO ═══════════════ -->
+<section class="bg-gradient-to-r from-brand-green-600 via-brand-green-500 to-brand-orange-500 text-white relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute -top-10 -left-10 w-60 h-60 bg-white rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-10 -right-10 w-80 h-80 bg-brand-orange-400 rounded-full blur-3xl"></div>
+    </div>
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
+        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-4 py-1.5 mb-5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span class="text-sm font-medium">Offre de lancement</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold mb-4">Investissez dans votre avenir</h1>
+        <p class="text-lg md:text-xl text-green-100 max-w-2xl mx-auto mb-6">
+            Des formations de qualité en informatique, statistiques et IA — accessibles depuis l'Afrique et pour l'Afrique.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-green-100">
+            <span class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-300"></i> Annulation à tout moment</span>
+            <span class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-300"></i> Paiement mobile sécurisé</span>
+            <span class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-300"></i> Accès immédiat</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════ SECTION TARIFS ═══════════════ -->
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 -mt-6" x-data="{ period: 'monthly' }">
+
+    <!-- Toggle Mensuel / Annuel -->
+    <div class="flex justify-center mb-10">
+        <div class="bg-gray-100 p-1 rounded-xl inline-flex shadow-inner">
+            <button @click="period = 'monthly'"
+                    :class="period === 'monthly'
+                        ? 'bg-white text-brand-green-600 shadow-md font-semibold'
+                        : 'text-gray-500 hover:text-gray-700'"
+                    class="px-6 py-2.5 rounded-lg text-sm transition-all duration-200">
+                Mensuel
+            </button>
+            <button @click="period = 'annual'"
+                    :class="period === 'annual'
+                        ? 'bg-white text-brand-green-600 shadow-md font-semibold'
+                        : 'text-gray-500 hover:text-gray-700'"
+                    class="px-6 py-2.5 rounded-lg text-sm transition-all duration-200 flex items-center gap-2">
+                Annuel
+                <span class="bg-brand-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">-30%</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Cartes de prix -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- ═══ GRATUIT ═══ -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-7 flex flex-col hover:shadow-lg transition-shadow">
+            <div class="mb-6">
+                <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center mb-3">
+                    <i data-lucide="gift" class="w-5 h-5 text-gray-500"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900">Gratuit</h3>
+                <div class="mt-3">
+                    <span class="text-4xl font-bold text-gray-900">0</span>
+                    <span class="text-gray-500 text-sm ml-1">FCFA</span>
+                </div>
+                <p class="text-sm text-gray-500 mt-2">Pour découvrir la plateforme</p>
+            </div>
+            <ul class="space-y-3 mb-8 flex-1">
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i> 2 cours maximum
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i> Quiz d'évaluation
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-400">
+                    <i data-lucide="x" class="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0"></i> Pas de certificat
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-400">
+                    <i data-lucide="x" class="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0"></i> Pas de téléchargement PDF
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-400">
+                    <i data-lucide="x" class="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0"></i> Pas de support prioritaire
+                </li>
+            </ul>
+            {% if user.is_authenticated %}
+            <a href="{% url 'course_catalog' %}" class="btn-outline w-full text-center block">Explorer les cours</a>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn-outline w-full text-center block">S'inscrire gratuitement</a>
+            {% endif %}
+        </div>
+
+        <!-- ═══ ESSENTIEL (POPULAIRE) ═══ -->
+        <div class="bg-white rounded-2xl border-2 border-brand-green-500 p-7 flex flex-col relative shadow-lg shadow-brand-green-500/10 scale-[1.02]">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                <span class="px-4 py-1.5 bg-brand-green-500 text-white text-xs font-bold rounded-full shadow-md">⭐ POPULAIRE</span>
+            </div>
+            <div class="mb-6">
+                <div class="w-10 h-10 bg-brand-green-100 rounded-xl flex items-center justify-center mb-3">
+                    <i data-lucide="zap" class="w-5 h-5 text-brand-green-500"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900">Essentiel</h3>
+                <div class="mt-3">
+                    <div x-show="period === 'monthly'">
+                        <span class="text-4xl font-bold text-gray-900">1 500</span>
+                        <span class="text-gray-500 text-sm ml-1">FCFA/mois</span>
+                    </div>
+                    <div x-show="period === 'annual'" x-cloak>
+                        <span class="text-4xl font-bold text-gray-900">1 050</span>
+                        <span class="text-gray-500 text-sm ml-1">FCFA/mois</span>
+                        <p class="text-xs text-brand-green-600 font-semibold mt-1">
+                            12 600 FCFA/an — <span class="text-brand-orange-500">économisez 5 400 FCFA</span>
+                        </p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-2">Pour apprendre sérieusement</p>
+            </div>
+            <ul class="space-y-3 mb-8 flex-1">
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i> <strong>Cours illimités</strong>
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i> Quiz d'évaluation
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i> Téléchargement des supports PDF
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-400">
+                    <i data-lucide="x" class="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0"></i> Pas de certificat
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-400">
+                    <i data-lucide="x" class="w-4 h-4 text-gray-300 mt-0.5 flex-shrink-0"></i> Pas de support prioritaire
+                </li>
+            </ul>
+            <!-- URL générée par Django — INFAILLIBLE -->
+            <a :href="'{% url 'subscribe' plan='essentiel' %}?period=' + period"
+               class="btn-primary w-full text-center block">
+                Choisir Essentiel
+            </a>
+        </div>
+
+        <!-- ═══ PREMIUM ═══ -->
+        <div class="bg-gradient-to-b from-orange-50 to-white rounded-2xl border-2 border-brand-orange-500 p-7 flex flex-col hover:shadow-lg hover:shadow-brand-orange-500/10 transition-shadow">
+            <div class="mb-6">
+                <div class="w-10 h-10 bg-brand-orange-100 rounded-xl flex items-center justify-center mb-3">
+                    <i data-lucide="crown" class="w-5 h-5 text-brand-orange-500"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900">Premium</h3>
+                <div class="mt-3">
+                    <div x-show="period === 'monthly'">
+                        <span class="text-4xl font-bold text-gray-900">3 000</span>
+                        <span class="text-gray-500 text-sm ml-1">FCFA/mois</span>
+                    </div>
+                    <div x-show="period === 'annual'" x-cloak>
+                        <span class="text-4xl font-bold text-gray-900">2 100</span>
+                        <span class="text-gray-500 text-sm ml-1">FCFA/mois</span>
+                        <p class="text-xs text-brand-green-600 font-semibold mt-1">
+                            25 200 FCFA/an — <span class="text-brand-orange-500">économisez 10 800 FCFA</span>
+                        </p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-2">L'expérience complète</p>
+            </div>
+            <ul class="space-y-3 mb-8 flex-1">
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i> <strong>Cours illimités</strong>
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i> Quiz d'évaluation
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i> Téléchargement des supports PDF
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-brand-orange-500 mt-0.5 flex-shrink-0"></i> <strong>Certificats de complétion</strong>
+                </li>
+                <li class="flex items-start gap-2.5 text-sm text-gray-600">
+                    <i data-lucide="check" class="w-4 h-4 text-brand-orange-500 mt-0.5 flex-shrink-0"></i> <strong>Support prioritaire</strong>
+                </li>
+            </ul>
+            <!-- URL générée par Django — INFAILLIBLE -->
+            <a :href="'{% url 'subscribe' plan='premium' %}?period=' + period"
+               class="btn-secondary w-full text-center block">
+                Choisir Premium
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Moyens de paiement -->
+    <div class="mt-14 text-center">
+        <p class="text-sm text-gray-500 mb-5 font-medium">Moyens de paiement acceptés</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <span class="px-4 py-2 bg-orange-50 text-orange-700 rounded-xl text-sm font-medium border border-orange-100">🟠 Orange Money</span>
+            <span class="px-4 py-2 bg-blue-50 text-blue-700 rounded-xl text-sm font-medium border border-blue-100">🔵 Wave</span>
+            <span class="px-4 py-2 bg-yellow-50 text-yellow-700 rounded-xl text-sm font-medium border border-yellow-100">🟡 MTN MoMo</span>
+            <span class="px-4 py-2 bg-green-50 text-green-700 rounded-xl text-sm font-medium border border-green-100">🟢 Moov Money</span>
+            <span class="px-4 py-2 bg-purple-50 text-purple-700 rounded-xl text-sm font-medium border border-purple-100">💳 Djamo</span>
+            <span class="px-4 py-2 bg-gray-50 text-gray-700 rounded-xl text-sm font-medium border border-gray-200">💳 Visa</span>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="mt-16 max-w-2xl mx-auto">
+        <h2 class="text-xl font-bold text-gray-900 text-center mb-8">Questions fréquentes</h2>
+        <div class="space-y-4" x-data="{ open: null }">
+            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <button @click="open = open === 1 ? null : 1" class="w-full flex items-center justify-between px-5 py-4 text-left">
+                    <span class="font-medium text-gray-900 text-sm">Puis-je changer de plan à tout moment ?</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="open === 1 && 'rotate-180'"></i>
+                </button>
+                <div x-show="open === 1" x-cloak class="px-5 pb-4 text-sm text-gray-600">
+                    Oui ! Vous pouvez passer de Essentiel à Premium ou revenir au plan Gratuit à tout moment depuis votre tableau de bord.
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <button @click="open = open === 2 ? null : 2" class="w-full flex items-center justify-between px-5 py-4 text-left">
+                    <span class="font-medium text-gray-900 text-sm">Comment fonctionne le paiement mobile ?</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="open === 2 && 'rotate-180'"></i>
+                </button>
+                <div x-show="open === 2" x-cloak class="px-5 pb-4 text-sm text-gray-600">
+                    Nous utilisons CinetPay, la passerelle de paiement de confiance en Afrique. Vous payez directement avec Orange Money, Wave, MTN MoMo, Moov Money ou Djamo — le processus est sécurisé et instantané.
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <button @click="open = open === 3 ? null : 3" class="w-full flex items-center justify-between px-5 py-4 text-left">
+                    <span class="font-medium text-gray-900 text-sm">Les certificats sont-ils reconnus ?</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="open === 3 && 'rotate-180'"></i>
+                </button>
+                <div x-show="open === 3" x-cloak class="px-5 pb-4 text-sm text-gray-600">
+                    Chaque certificat LearnerWorld est unique et vérifiable en ligne grâce à un numéro d'identification. Ils attestent de votre maîtrise des compétences acquises sur la plateforme.
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

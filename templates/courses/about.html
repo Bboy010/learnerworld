@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}À propos — LearnerWorld{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="bg-gradient-to-br from-brand-green-500 to-brand-green-700 text-white py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-3xl md:text-4xl font-bold mb-4">Notre mission</h1>
+        <p class="text-lg text-green-100 max-w-2xl mx-auto">
+            Rendre l'éducation numérique accessible à tous en Afrique francophone.
+            Des cours de qualité, adaptés à notre réalité, à portée de smartphone.
+        </p>
+    </div>
+</section>
+
+<!-- Contenu -->
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+
+    <!-- Pourquoi LearnerWorld -->
+    <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Pourquoi LearnerWorld ?</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="w-12 h-12 bg-brand-green-100 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="globe" class="w-6 h-6 text-brand-green-500"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Adapté à l'Afrique</h3>
+                <p class="text-sm text-gray-600">Contenus pensés pour le marché africain francophone. Paiement mobile money, accès mobile optimisé.</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="w-12 h-12 bg-brand-orange-100 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="wallet" class="w-6 h-6 text-brand-orange-500"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Prix accessible</h3>
+                <p class="text-sm text-gray-600">À partir de 1 500 FCFA/mois. Des cours gratuits pour démarrer sans rien débourser.</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                    <i data-lucide="award" class="w-6 h-6 text-blue-500"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Certifiant</h3>
+                <p class="text-sm text-gray-600">Certificats vérifiables en ligne pour valoriser vos compétences auprès des employeurs.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="bg-brand-green-50 rounded-2xl p-8 mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">LearnerWorld en chiffres</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div>
+                <div class="text-4xl font-bold text-brand-green-500">{{ stats.courses }}+</div>
+                <div class="text-sm text-gray-600 mt-1">Cours disponibles</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold text-brand-orange-500">{{ stats.students }}+</div>
+                <div class="text-sm text-gray-600 mt-1">Apprenants</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold text-blue-500">{{ stats.categories }}</div>
+                <div class="text-sm text-gray-600 mt-1">Domaines de formation</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ce qu'on enseigne -->
+    <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Ce que vous apprendrez</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex items-start gap-3 p-4 bg-white rounded-xl shadow-sm">
+                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="monitor" class="w-5 h-5 text-blue-500"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Bureautique</h4>
+                    <p class="text-sm text-gray-600">Excel, Word, PowerPoint — maîtrisez les outils du quotidien professionnel.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-white rounded-xl shadow-sm">
+                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5 text-purple-500"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Statistiques</h4>
+                    <p class="text-sm text-gray-600">Analyse de données, probabilités, statistiques descriptives et inférentielles.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-white rounded-xl shadow-sm">
+                <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="brain" class="w-5 h-5 text-brand-orange-500"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Intelligence Artificielle</h4>
+                    <p class="text-sm text-gray-600">Machine learning, ChatGPT, automatisation — l'IA accessible à tous.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-white rounded-xl shadow-sm">
+                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="code" class="w-5 h-5 text-brand-green-500"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Développement Web</h4>
+                    <p class="text-sm text-gray-600">HTML, CSS, JavaScript, Python — créez vos propres applications.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="text-center">
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">Prêt à nous rejoindre ?</h2>
+        <p class="text-gray-600 mb-6">Commencez avec un compte gratuit — aucune carte bancaire requise.</p>
+        <a href="{% url 'register' %}" class="btn-primary text-lg px-8 py-3">Créer mon compte gratuitement</a>
+    </div>
+</div>
+{% endblock %}

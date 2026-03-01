@@ -1,0 +1,304 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}LearnerWorld - Plateforme d'apprentissage en ligne pour développer vos compétences{% endblock %}">
+
+    <!-- Tailwind CSS (UNE SEULE config) -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    brand: {
+                        green:  { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#2D8C4E',600:'#247A41',700:'#1B6934',800:'#166534',900:'#14532d' },
+                        orange: { 50:'#fff7ed',100:'#ffedd5',200:'#fed7aa',300:'#fdba74',400:'#fb923c',500:'#F28C28',600:'#ea580c',700:'#c2410c',800:'#9a3412',900:'#7c2d12' },
+                    }
+                }
+            }
+        }
+    }
+    </script>
+
+    <!-- Alpine.js (global — nécessaire pour toggle tarifs, menus, etc.) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <style>
+        /* ═══ Styles globaux ═══ */
+        .form-input {
+            width: 100%; padding: 0.625rem 0.875rem;
+            border: 1px solid #d1d5db; border-radius: 0.5rem;
+            font-size: 0.875rem; transition: all 0.2s;
+        }
+        .form-input:focus { outline: none; border-color: #2D8C4E; box-shadow: 0 0 0 3px rgba(45,140,78,0.15); }
+
+        .btn-primary {
+            background-color: #2D8C4E; color: white;
+            padding: 0.625rem 1.5rem; border-radius: 0.5rem;
+            font-weight: 600; transition: all 0.2s; display: inline-block;
+        }
+        .btn-primary:hover { background-color: #247A41; transform: translateY(-1px); }
+
+        .btn-secondary {
+            background-color: #F28C28; color: white;
+            padding: 0.625rem 1.5rem; border-radius: 0.5rem;
+            font-weight: 600; transition: all 0.2s; display: inline-block;
+        }
+        .btn-secondary:hover { background-color: #ea580c; transform: translateY(-1px); }
+
+        .btn-outline {
+            border: 2px solid #2D8C4E; color: #2D8C4E;
+            padding: 0.5rem 1.5rem; border-radius: 0.5rem;
+            font-weight: 600; transition: all 0.2s; display: inline-block;
+        }
+        .btn-outline:hover { background-color: #2D8C4E; color: white; }
+
+        .card { background: white; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: all 0.3s; }
+        .card:hover { box-shadow: 0 10px 25px rgba(0,0,0,0.1); transform: translateY(-2px); }
+
+        /* Animations */
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        .animate-in { animation: fadeInUp 0.5s ease-out; }
+
+        /* Utilitaires */
+        .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .line-clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+        /* Barre de progression */
+        .progress-bar { height:8px; border-radius:4px; background:#e5e7eb; overflow:hidden; }
+        .progress-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,#2D8C4E,#4ade80); transition:width 0.5s; }
+
+        /* Navigation active — soulignement vert */
+        .nav-link { position:relative; padding:0.25rem 0; font-weight:500; transition:color 0.2s; }
+
+        /* Alpine.js — masquer les éléments avant initialisation */
+        [x-cloak] { display: none !important; }
+        .nav-link::after {
+            content:''; position:absolute; bottom:-4px; left:0; right:0;
+            height:2.5px; background:#2D8C4E; border-radius:2px;
+            transform:scaleX(0); transition:transform 0.25s ease;
+        }
+        .nav-link:hover { color: #2D8C4E; }
+        .nav-link:hover::after { transform:scaleX(1); }
+        .nav-link.active { color:#2D8C4E !important; font-weight:600; }
+        .nav-link.active::after { transform:scaleX(1); }
+
+        /* Mobile active */
+        .nav-mobile.active { background-color:#f0fdf4; color:#2D8C4E; font-weight:600; border-left:3px solid #2D8C4E; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-gray-50 flex flex-col">
+
+    <!-- ═══════════════ NAVIGATION ═══════════════ -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+
+                <!-- Logo : icône globe seule -->
+                <a href="{% url 'home' %}" class="flex items-center group" title="LearnerWorld — Accueil">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-brand-green-500 to-brand-green-700 shadow-md group-hover:shadow-lg group-hover:scale-105 transition-all duration-200">
+                        <i data-lucide="globe" class="w-6 h-6 text-white"></i>
+                    </div>
+                </a>
+
+                <!-- Navigation desktop — onglet actif coloré -->
+                <nav class="hidden md:flex items-center gap-7">
+                    {% with current_url=request.resolver_match.url_name %}
+                    <a href="{% url 'course_catalog' %}"
+                       class="nav-link text-gray-600 {% if current_url == 'course_catalog' %}active{% endif %}">
+                        Cours
+                    </a>
+                    <a href="{% url 'pricing' %}"
+                       class="nav-link text-gray-600 {% if current_url == 'pricing' %}active{% endif %}">
+                        Tarifs
+                    </a>
+                    <a href="{% url 'about' %}"
+                       class="nav-link text-gray-600 {% if current_url == 'about' %}active{% endif %}">
+                        À propos
+                    </a>
+                    <a href="{% url 'contact' %}"
+                       class="nav-link text-gray-600 {% if current_url == 'contact' %}active{% endif %}">
+                        Contact
+                    </a>
+                    <a href="{% url 'blog_list' %}"
+                       class="nav-link text-gray-600 {% if current_url == 'blog_list' %}active{% endif %}">
+                        Blog
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}"
+                       class="nav-link text-gray-600 {% if current_url == 'dashboard' %}active{% endif %}">
+                        Tableau de bord
+                    </a>
+                    {% endif %}
+                    {% endwith %}
+                </nav>
+
+                <!-- Actions utilisateur -->
+                <div class="flex items-center gap-3">
+                    {% if user.is_authenticated %}
+                        <div class="hidden md:flex items-center gap-3">
+                            <span class="text-sm text-gray-600">{{ user.first_name|default:user.username }}</span>
+                            {% if user.subscription != 'gratuit' %}
+                                <span class="px-2 py-0.5 text-xs font-semibold rounded-full
+                                    {% if user.subscription == 'premium' %}bg-brand-orange-100 text-brand-orange-700
+                                    {% else %}bg-brand-green-100 text-brand-green-700{% endif %}">
+                                    {{ user.get_subscription_display }}
+                                </span>
+                            {% endif %}
+                            <a href="{% url 'profile' %}" class="flex-shrink-0">
+                                <img src="{{ user.avatar_url }}" alt="Profil"
+                                     class="w-8 h-8 rounded-full object-cover border-2 border-gray-200 hover:border-brand-green-400 transition-colors">
+                            </a>
+                            <a href="{% url 'logout' %}" class="p-2 text-gray-500 hover:text-red-500 transition-colors" title="Déconnexion">
+                                <i data-lucide="log-out" class="w-5 h-5"></i>
+                            </a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn-outline text-sm hidden md:inline-block">Connexion</a>
+                        <a href="{% url 'register' %}" class="btn-primary text-sm hidden md:inline-block">S'inscrire</a>
+                    {% endif %}
+
+                    <!-- Bouton menu mobile -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 text-gray-600 hover:text-brand-green-500 transition-colors">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu mobile déroulant -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-gray-100 pb-4">
+            <div class="px-4 pt-3 space-y-1">
+                {% with current_url=request.resolver_match.url_name %}
+                <a href="{% url 'course_catalog' %}"
+                   class="nav-mobile block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-brand-green-50 {% if current_url == 'course_catalog' %}active{% endif %}">
+                    Cours
+                </a>
+                <a href="{% url 'pricing' %}"
+                   class="nav-mobile block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-brand-green-50 {% if current_url == 'pricing' %}active{% endif %}">
+                    Tarifs
+                </a>
+                <a href="{% url 'about' %}"
+                   class="nav-mobile block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-brand-green-50 {% if current_url == 'about' %}active{% endif %}">
+                    À propos
+                </a>
+                <a href="{% url 'contact' %}"
+                   class="nav-mobile block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-brand-green-50 {% if current_url == 'contact' %}active{% endif %}">
+                    Contact
+                </a>
+                <a href="{% url 'blog_list' %}"
+                   class="nav-mobile block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-brand-green-50 {% if current_url == 'blog_list' %}active{% endif %}">
+                    Blog
+                </a>
+                {% if user.is_authenticated %}
+                    <hr class="my-2 border-gray-100">
+                    <a href="{% url 'dashboard' %}"
+                       class="nav-mobile block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-brand-green-50 {% if current_url == 'dashboard' %}active{% endif %}">
+                        Tableau de bord
+                    </a>
+                    <a href="{% url 'profile' %}" class="block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-brand-green-50">Profil</a>
+                    <a href="{% url 'logout' %}" class="block px-3 py-2.5 rounded-lg text-red-600 hover:bg-red-50">Déconnexion</a>
+                {% else %}
+                    <hr class="my-2 border-gray-100">
+                    <a href="{% url 'login' %}" class="block px-3 py-2.5 rounded-lg text-gray-700 hover:bg-brand-green-50">Connexion</a>
+                    <a href="{% url 'register' %}" class="block px-3 py-2.5 rounded-lg bg-brand-green-500 text-white text-center font-semibold">S'inscrire</a>
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════════ MESSAGES ═══════════════ -->
+    {% include 'includes/messages.html' %}
+
+    <!-- ═══════════════ CONTENU PRINCIPAL ═══════════════ -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer class="bg-gray-900 text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-brand-green-500 rounded-xl flex items-center justify-center">
+                            <i data-lucide="globe" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold">LearnerWorld</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">
+                        Plateforme d'apprentissage en ligne pour développer vos compétences
+                        en informatique, statistiques et intelligence artificielle.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Formations</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        {% for cat in all_categories %}
+                        <li><a href="{% url 'course_catalog' %}?categorie={{ cat.slug }}" class="hover:text-white transition-colors">{{ cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Plateforme</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="{% url 'pricing' %}" class="hover:text-white transition-colors">Tarifs</a></li>
+                        <li><a href="{% url 'blog_list' %}" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="{% url 'about' %}" class="hover:text-white transition-colors">À propos</a></li>
+                        <li><a href="{% url 'register' %}" class="hover:text-white transition-colors">S'inscrire</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> contact@learnerworld.ci</li>
+                        <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i> +225 07 XX XX XX XX</li>
+                        <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i> Abidjan, Côte d'Ivoire</li>
+                    </ul>
+                    <div class="mt-4 flex items-center gap-3">
+                        <a href="{{ social_links.youtube }}" target="_blank" rel="noopener"
+                           class="w-9 h-9 bg-gray-800 hover:bg-red-600 rounded-full flex items-center justify-center transition-colors" title="YouTube">
+                            <i data-lucide="youtube" class="w-4 h-4"></i>
+                        </a>
+                        <a href="{{ social_links.facebook }}" target="_blank" rel="noopener"
+                           class="w-9 h-9 bg-gray-800 hover:bg-blue-600 rounded-full flex items-center justify-center transition-colors" title="Facebook">
+                            <i data-lucide="facebook" class="w-4 h-4"></i>
+                        </a>
+                        <a href="{{ social_links.tiktok }}" target="_blank" rel="noopener"
+                           class="w-9 h-9 bg-gray-800 hover:bg-gray-600 rounded-full flex items-center justify-center transition-colors" title="TikTok">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52V6.79a4.84 4.84 0 01-1-.1z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2026 LearnerWorld. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+        document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            const icon = this.querySelector('[data-lucide]');
+            if (icon) {
+                icon.setAttribute('data-lucide', menu.classList.contains('hidden') ? 'menu' : 'x');
+                lucide.createIcons();
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

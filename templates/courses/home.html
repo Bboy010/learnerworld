@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LearnerWorld — Apprenez sans limites{% endblock %}
+
+{% block extra_css %}
+<style>
+    @keyframes float    { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    @keyframes glow     { 0%,100% { opacity: .35; } 50% { opacity: .65; } }
+    @keyframes slideR   { from { transform: translateX(-60px); opacity:0; } to { transform: translateX(0); opacity:1; } }
+    @keyframes slideL   { from { transform: translateX(60px);  opacity:0; } to { transform: translateX(0); opacity:1; } }
+    @keyframes fadeUp   { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+
+    .float-1  { animation: float 6s ease-in-out infinite; }
+    .float-2  { animation: float 8s ease-in-out infinite 1s; }
+    .float-3  { animation: float 7s ease-in-out infinite 2s; }
+    .glow-bg  { animation: glow 5s ease-in-out infinite; }
+    .slide-r  { animation: slideR .8s ease-out both; }
+    .slide-l  { animation: slideL .8s ease-out .25s both; }
+    .fade-up  { animation: fadeUp .6s ease-out both; }
+    .fade-up-1 { animation: fadeUp .6s ease-out .1s both; }
+    .fade-up-2 { animation: fadeUp .6s ease-out .2s both; }
+    .fade-up-3 { animation: fadeUp .6s ease-out .3s both; }
+
+    .hero-grid {
+        background-image:
+            linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+        background-size: 64px 64px;
+    }
+    .glass {
+        background: rgba(255,255,255,.08);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,.12);
+    }
+    .img-placeholder-default { background: linear-gradient(135deg, #2D8C4E, #4ade80, #86efac); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ═══════════ HERO — Dark glassmorphism ═══════════ -->
+<section class="relative overflow-hidden bg-gray-950 text-white min-h-[600px] flex items-center">
+    <div class="absolute inset-0">
+        <div class="absolute top-[-15%] left-[-5%] w-[500px] h-[500px] bg-brand-green-500 rounded-full blur-[130px] opacity-30 glow-bg"></div>
+        <div class="absolute bottom-[-15%] right-[-5%] w-[450px] h-[450px] bg-brand-orange-500 rounded-full blur-[130px] opacity-20 glow-bg" style="animation-delay:2.5s"></div>
+        <div class="absolute top-[50%] left-[40%] w-[250px] h-[250px] bg-emerald-400 rounded-full blur-[100px] opacity-10"></div>
+        <div class="absolute inset-0 hero-grid"></div>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+
+            <div class="slide-r">
+                <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-6">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400"></span>
+                    </span>
+                    <span class="text-sm text-gray-300 font-medium">Plateforme #1 en Afrique francophone</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] mb-6 tracking-tight">
+                    Apprenez.<br>
+                    <span class="bg-gradient-to-r from-brand-green-400 via-emerald-300 to-green-300 bg-clip-text text-transparent">Progressez.</span><br>
+                    <span class="bg-gradient-to-r from-brand-orange-400 via-amber-300 to-yellow-300 bg-clip-text text-transparent">Réussissez.</span>
+                </h1>
+
+                <p class="text-lg text-gray-400 mb-8 max-w-lg leading-relaxed">
+                    Maîtrisez l'informatique, les statistiques et l'IA grâce à des
+                    <strong class="text-white font-semibold">cours structurés</strong> créés par des experts africains.
+                    Payez avec <strong class="text-white font-semibold">Orange Money, Wave, MTN</strong> et plus.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 mb-10">
+                    <a href="{% url 'course_catalog' %}"
+                       class="group bg-brand-green-500 hover:bg-brand-green-600 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-brand-green-500/30 flex items-center justify-center gap-2 text-base">
+                        <i data-lucide="play-circle" class="w-5 h-5"></i>
+                        Découvrir les cours
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                    <a href="{% url 'register' %}"
+                       class="glass hover:bg-white/10 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-base">
+                        Commencer gratuitement
+                    </a>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-500">
+                    <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-brand-green-400"></i> Gratuit pour débuter</span>
+                    <span class="flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-brand-orange-400"></i> Paiement mobile</span>
+                    <span class="flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-yellow-400"></i> Certificats</span>
+                </div>
+            </div>
+
+            <div class="hidden lg:block slide-l">
+                <div class="relative h-[440px]">
+                    <div class="float-1 absolute top-0 right-0 w-[280px] glass rounded-2xl p-5 shadow-2xl">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-11 h-11 bg-brand-green-500/20 rounded-xl flex items-center justify-center">
+                                <i data-lucide="code-2" class="w-5 h-5 text-brand-green-400"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">Python pour débutants</div>
+                                <div class="text-xs text-gray-400">12 modules • 48 leçons</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar mb-2"><div class="progress-fill" style="width:72%"></div></div>
+                        <div class="flex items-center justify-between text-xs text-gray-400">
+                            <span>72% terminé</span>
+                            <span class="text-brand-green-400 font-medium">En cours</span>
+                        </div>
+                    </div>
+
+                    <div class="float-2 absolute top-36 -left-4 w-[260px] glass rounded-2xl p-4 shadow-2xl">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 bg-brand-orange-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="award" class="w-5 h-5 text-brand-orange-400"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-white">Certificat obtenu ! 🎉</div>
+                                <div class="text-xs text-gray-400">Excel Avancé — Score 100%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="float-3 absolute bottom-4 right-6 w-[220px] glass rounded-2xl p-4 shadow-2xl">
+                        <div class="text-xs text-gray-400 mb-2 font-medium">Apprenants actifs</div>
+                        <div class="flex items-end gap-1.5 h-14 mb-2">
+                            <div class="bg-brand-green-500/30 rounded-sm w-4" style="height:35%"></div>
+                            <div class="bg-brand-green-500/40 rounded-sm w-4" style="height:50%"></div>
+                            <div class="bg-brand-green-500/50 rounded-sm w-4" style="height:65%"></div>
+                            <div class="bg-brand-green-500/40 rounded-sm w-4" style="height:55%"></div>
+                            <div class="bg-brand-green-500/60 rounded-sm w-4" style="height:80%"></div>
+                            <div class="bg-brand-green-400/80 rounded-sm w-4" style="height:95%"></div>
+                            <div class="bg-brand-green-400 rounded-sm w-4" style="height:100%"></div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold text-white">{{ stats.students }}+</span>
+                            <span class="text-xs text-brand-green-400 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +24%</span>
+                        </div>
+                    </div>
+
+                    <div class="absolute bottom-36 left-8 glass rounded-xl px-4 py-3 shadow-xl">
+                        <div class="flex items-center gap-2 text-xs text-gray-400">
+                            <span>🟠</span><span>🔵</span><span>🟡</span><span>🟢</span>
+                            <span class="text-gray-500 ml-1">Mobile Money</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="absolute bottom-0 left-0 right-0">
+        <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full">
+            <path d="M0 60L48 55C96 50 192 40 288 35C384 30 480 30 576 33.3C672 36.7 768 43.3 864 45C960 46.7 1056 43.3 1152 40C1248 36.7 1344 33.3 1392 31.7L1440 30V60H0Z" fill="white"/>
+        </svg>
+    </div>
+</section>
+
+<!-- ═══════════ STATS ═══════════ -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="fade-up-1 bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100 hover:shadow-xl transition-all">
+            <div class="w-14 h-14 bg-brand-green-100 rounded-2xl mx-auto mb-3 flex items-center justify-center">
+                <i data-lucide="book-open" class="w-7 h-7 text-brand-green-500"></i>
+            </div>
+            <div class="text-3xl font-bold text-gray-900">{{ stats.courses }}+</div>
+            <div class="text-sm text-gray-500 mt-1">Cours disponibles</div>
+        </div>
+        <div class="fade-up-2 bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100 hover:shadow-xl transition-all">
+            <div class="w-14 h-14 bg-brand-orange-100 rounded-2xl mx-auto mb-3 flex items-center justify-center">
+                <i data-lucide="users" class="w-7 h-7 text-brand-orange-500"></i>
+            </div>
+            <div class="text-3xl font-bold text-gray-900">{{ stats.students }}+</div>
+            <div class="text-sm text-gray-500 mt-1">Apprenants inscrits</div>
+        </div>
+        <div class="fade-up-3 bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100 hover:shadow-xl transition-all">
+            <div class="w-14 h-14 bg-blue-100 rounded-2xl mx-auto mb-3 flex items-center justify-center">
+                <i data-lucide="layout-grid" class="w-7 h-7 text-blue-500"></i>
+            </div>
+            <div class="text-3xl font-bold text-gray-900">{{ stats.categories }}+</div>
+            <div class="text-sm text-gray-500 mt-1">Catégories</div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ POURQUOI LEARNERWORLD ═══════════ -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="text-center mb-14">
+        <span class="inline-block bg-brand-green-100 text-brand-green-600 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">Nos avantages</span>
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Pourquoi choisir LearnerWorld ?</h2>
+        <p class="text-gray-500 max-w-2xl mx-auto text-lg">Une plateforme conçue pour les réalités africaines.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-white rounded-2xl border border-gray-100 p-8 text-center group hover:shadow-xl hover:border-brand-green-200 transition-all duration-300">
+            <div class="w-16 h-16 bg-brand-green-100 rounded-2xl mx-auto mb-5 flex items-center justify-center group-hover:bg-brand-green-500 group-hover:scale-110 transition-all duration-300">
+                <i data-lucide="smartphone" class="w-8 h-8 text-brand-green-500 group-hover:text-white transition-colors"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Paiement Mobile</h3>
+            <p class="text-sm text-gray-500 leading-relaxed">Orange Money, Wave, MTN MoMo, Moov Money — payez comme vous le faites au quotidien.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 p-8 text-center group hover:shadow-xl hover:border-brand-orange-200 transition-all duration-300">
+            <div class="w-16 h-16 bg-brand-orange-100 rounded-2xl mx-auto mb-5 flex items-center justify-center group-hover:bg-brand-orange-500 group-hover:scale-110 transition-all duration-300">
+                <i data-lucide="target" class="w-8 h-8 text-brand-orange-500 group-hover:text-white transition-colors"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Parcours Structurés</h3>
+            <p class="text-sm text-gray-500 leading-relaxed">Modules progressifs avec quiz de validation et certificats pour prouver vos compétences.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 p-8 text-center group hover:shadow-xl hover:border-blue-200 transition-all duration-300">
+            <div class="w-16 h-16 bg-blue-100 rounded-2xl mx-auto mb-5 flex items-center justify-center group-hover:bg-blue-500 group-hover:scale-110 transition-all duration-300">
+                <i data-lucide="globe" class="w-8 h-8 text-blue-500 group-hover:text-white transition-colors"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">100% Francophone</h3>
+            <p class="text-sm text-gray-500 leading-relaxed">Cours et interface en français, créés par des experts du contexte africain.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ CATÉGORIES ═══════════ -->
+{% if categories %}
+<section class="bg-gray-50 py-16 border-y border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <span class="inline-block bg-blue-100 text-blue-600 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Domaines</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Explorez nos domaines</h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {% for cat in categories %}
+            <a href="{% url 'course_catalog' %}?categorie={{ cat.slug }}" class="card p-5 text-center group">
+                <div class="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center transition-transform group-hover:scale-110" style="background-color: {{ cat.color }}20">
+                    <i data-lucide="folder" class="w-7 h-7" style="color: {{ cat.color }}"></i>
+                </div>
+                <h3 class="font-semibold text-gray-900 text-sm group-hover:text-brand-green-500 transition-colors">{{ cat.name }}</h3>
+                <p class="text-xs text-gray-500 mt-1">{{ cat.course_count }} cours</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════ COURS POPULAIRES (avec images) ═══════════ -->
+{% if featured_courses %}
+<section class="py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-end mb-10">
+            <div>
+                <span class="inline-block bg-brand-green-100 text-brand-green-600 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Populaires</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Commencez votre apprentissage</h2>
+                <p class="text-gray-500 mt-2">Les cours les plus suivis par notre communauté</p>
+            </div>
+            <a href="{% url 'course_catalog' %}" class="btn-outline text-sm hidden md:inline-flex items-center gap-2">
+                Voir tout <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {% for course in featured_courses %}
+            <a href="{{ course.get_absolute_url }}" class="bg-white rounded-2xl overflow-hidden border border-gray-100 group hover:shadow-xl hover:border-gray-200 transition-all duration-300">
+                <div class="h-48 relative overflow-hidden">
+                    {% if course.thumbnail %}
+                        <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}"
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    {% else %}
+                        <div class="w-full h-full img-placeholder-default relative">
+                            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 80%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px); background-size: 30px 30px;"></div>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-white/80">
+                                <i data-lucide="book-open" class="w-12 h-12 mb-2"></i>
+                                <span class="text-sm font-medium">{{ course.category.name }}</span>
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if course.is_free %}
+                        <span class="absolute top-3 right-3 bg-brand-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">GRATUIT</span>
+                    {% endif %}
+                    <span class="absolute bottom-3 left-3 bg-black/60 text-white text-xs px-3 py-1 rounded-full backdrop-blur-md font-medium">{{ course.get_level_display }}</span>
+                    <div class="absolute inset-0 bg-brand-green-500/0 group-hover:bg-brand-green-500/10 transition-colors duration-300"></div>
+                </div>
+                <div class="p-5">
+                    <span class="text-xs text-brand-green-600 font-bold bg-brand-green-50 px-2 py-0.5 rounded-full">{{ course.category.name }}</span>
+                    <h3 class="font-bold text-gray-900 mt-2 mb-2 group-hover:text-brand-green-600 transition-colors line-clamp-2 text-base">{{ course.title }}</h3>
+                    <p class="text-sm text-gray-500 mb-4 line-clamp-2 leading-relaxed">{{ course.short_description|default:course.description|truncatechars:100 }}</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-100 text-xs text-gray-400">
+                        <span class="flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> {{ course.instructor.get_full_name|default:course.instructor.username }}</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> {{ course.duration_weeks }} sem.</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5"></i> {{ course.enrolled_count }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-10 md:hidden">
+            <a href="{% url 'course_catalog' %}" class="btn-primary inline-flex items-center gap-2">Voir tous les cours <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════ BANDE PAIEMENT ═══════════ -->
+<section class="bg-gray-50 border-y border-gray-100 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p class="text-center text-sm text-gray-500 font-medium mb-5">Moyens de paiement acceptés</p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <span class="px-5 py-2.5 bg-orange-50 text-orange-700 rounded-xl text-sm font-semibold border border-orange-100">🟠 Orange Money</span>
+            <span class="px-5 py-2.5 bg-blue-50 text-blue-700 rounded-xl text-sm font-semibold border border-blue-100">🔵 Wave</span>
+            <span class="px-5 py-2.5 bg-yellow-50 text-yellow-700 rounded-xl text-sm font-semibold border border-yellow-100">🟡 MTN MoMo</span>
+            <span class="px-5 py-2.5 bg-green-50 text-green-700 rounded-xl text-sm font-semibold border border-green-100">🟢 Moov Money</span>
+            <span class="px-5 py-2.5 bg-purple-50 text-purple-700 rounded-xl text-sm font-semibold border border-purple-100">💳 Djamo</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ CTA FINAL ═══════════ -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="bg-gray-950 rounded-3xl p-8 md:p-16 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-72 h-72 bg-brand-green-500 rounded-full blur-[120px] opacity-20"></div>
+        <div class="absolute bottom-0 left-0 w-56 h-56 bg-brand-orange-500 rounded-full blur-[100px] opacity-15"></div>
+        <div class="relative text-center max-w-2xl mx-auto">
+            <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-1.5 mb-6">
+                <i data-lucide="rocket" class="w-4 h-4 text-brand-orange-400"></i>
+                <span class="text-sm text-gray-300">Rejoignez-nous aujourd'hui</span>
+            </div>
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 leading-tight">Prêt à transformer<br>votre carrière ?</h2>
+            <p class="text-gray-400 mb-8 text-lg leading-relaxed">Rejoignez des centaines d'apprenants africains qui développent leurs compétences chaque jour.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{% url 'register' %}" class="bg-brand-green-500 hover:bg-brand-green-600 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-brand-green-500/30 inline-flex items-center justify-center gap-2 text-base">
+                    Créer mon compte gratuit <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+                <a href="{% url 'pricing' %}" class="glass hover:bg-white/10 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 inline-flex items-center justify-center gap-2">
+                    Voir les tarifs
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

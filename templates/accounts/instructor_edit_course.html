@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier — {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Navigation -->
+    <div class="flex items-center justify-between mb-6">
+        <a href="{% url 'dashboard' %}" class="text-brand-green-500 hover:underline text-sm flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour
+        </a>
+        <div class="flex items-center gap-3">
+            <!-- Publier/Dépublier -->
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_publish">
+                {% if course.is_published %}
+                <button type="submit" class="px-4 py-2 text-sm font-medium text-yellow-700 bg-yellow-100 hover:bg-yellow-200 rounded-lg flex items-center gap-1">
+                    <i data-lucide="eye-off" class="w-4 h-4"></i> Dépublier
+                </button>
+                {% else %}
+                <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-lg flex items-center gap-1">
+                    <i data-lucide="globe" class="w-4 h-4"></i> Publier
+                </button>
+                {% endif %}
+            </form>
+            {% if course.is_published %}
+            <a href="{% url 'course_detail' course.slug %}" class="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center gap-1" target="_blank">
+                <i data-lucide="external-link" class="w-4 h-4"></i> Voir le cours
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ course.title }}</h1>
+    <p class="text-gray-500 mb-6">
+        {% if course.is_published %}
+        <span class="inline-flex items-center gap-1 text-green-600"><i data-lucide="check-circle" class="w-4 h-4"></i> Publié</span>
+        {% else %}
+        <span class="inline-flex items-center gap-1 text-yellow-600"><i data-lucide="clock" class="w-4 h-4"></i> Brouillon</span>
+        {% endif %}
+        · {{ course.category.name }} · {{ course.get_level_display }}
+    </p>
+
+    <!-- ═══ ONGLETS ═══ -->
+    <div class="mb-6" x-data="{ tab: 'content' }">
+        <div class="flex border-b border-gray-200 mb-6 gap-1">
+            <button @click="tab='content'" :class="tab==='content' ? 'border-brand-green-500 text-brand-green-600' : 'border-transparent text-gray-500'"
+                    class="px-4 py-3 text-sm font-medium border-b-2 transition-colors">
+                <i data-lucide="layers" class="w-4 h-4 inline mr-1"></i> Modules & Leçons
+            </button>
+            <button @click="tab='info'" :class="tab==='info' ? 'border-brand-green-500 text-brand-green-600' : 'border-transparent text-gray-500'"
+                    class="px-4 py-3 text-sm font-medium border-b-2 transition-colors">
+                <i data-lucide="settings" class="w-4 h-4 inline mr-1"></i> Infos du cours
+            </button>
+        </div>
+
+        <!-- ═══ ONGLET MODULES & LEÇONS ═══ -->
+        <div x-show="tab==='content'">
+
+            <!-- Bouton ajouter module -->
+            <div class="mb-6">
+                <button onclick="document.getElementById('add-module-form').classList.toggle('hidden')"
+                        class="btn-primary flex items-center gap-2 text-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Ajouter un module (chapitre)
+                </button>
+                <form method="post" id="add-module-form" class="hidden mt-4 bg-blue-50 rounded-xl p-5 border border-blue-200">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_module">
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Titre du module *</label>
+                            <input type="text" name="module_title" required class="form-input" placeholder="Ex: Chapitre 1 - Les bases d'Excel">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <textarea name="module_description" rows="2" class="form-input" placeholder="Ce que l'apprenant va apprendre..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary text-sm">Ajouter le module</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Liste des modules -->
+            {% for module in modules %}
+            <div class="bg-white rounded-xl border border-gray-200 mb-6">
+                <!-- En-tête module -->
+                <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50 rounded-t-xl">
+                    <div>
+                        <h3 class="font-bold text-gray-900 flex items-center gap-2">
+                            <span class="w-7 h-7 bg-brand-green-500 text-white rounded-full flex items-center justify-center text-xs font-bold">{{ module.order }}</span>
+                            {{ module.title }}
+                        </h3>
+                        {% if module.description %}
+                        <p class="text-sm text-gray-500 mt-1">{{ module.description }}</p>
+                        {% endif %}
+                        <p class="text-xs text-gray-400 mt-1">{{ module.lesson_count }} leçon{{ module.lesson_count|pluralize }}</p>
+                    </div>
+                    <form method="post" onsubmit="return confirm('Supprimer ce module et toutes ses leçons ?')">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete_module">
+                        <input type="hidden" name="module_id" value="{{ module.id }}">
+                        <button type="submit" class="p-2 text-red-500 hover:bg-red-50 rounded-lg" title="Supprimer le module">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Leçons du module -->
+                <div class="divide-y divide-gray-50">
+                    {% for lesson in module.lessons.all %}
+                    <div class="p-4 hover:bg-gray-50 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="flex-shrink-0">
+                                {% if lesson.content_type == 'video' %}
+                                <i data-lucide="play-circle" class="w-5 h-5 text-red-500"></i>
+                                {% elif lesson.content_type == 'text' %}
+                                <i data-lucide="file-text" class="w-5 h-5 text-blue-500"></i>
+                                {% elif lesson.content_type == 'pdf' %}
+                                <i data-lucide="file" class="w-5 h-5 text-orange-500"></i>
+                                {% else %}
+                                <i data-lucide="presentation" class="w-5 h-5 text-purple-500"></i>
+                                {% endif %}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium text-gray-900 truncate">{{ lesson.title }}</p>
+                                <p class="text-xs text-gray-500">
+                                    {{ lesson.get_content_type_display }} · {{ lesson.duration_minutes }} min
+                                    {% if lesson.is_preview %}<span class="text-green-600 font-medium"> · Aperçu gratuit</span>{% endif %}
+                                </p>
+                                {% if lesson.description %}
+                                <p class="text-xs text-gray-400 truncate mt-0.5">{{ lesson.description }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <!-- Bouton modifier la leçon -->
+                            <button onclick="toggleEditLesson('{{ lesson.id }}')"
+                                    class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Modifier">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <!-- Supprimer -->
+                            <form method="post" class="inline" onsubmit="return confirm('Supprimer cette leçon ?')">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_lesson">
+                                <input type="hidden" name="lesson_id" value="{{ lesson.id }}">
+                                <button type="submit" class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg" title="Supprimer">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- Formulaire d'édition de leçon (caché) -->
+                    <div id="edit-lesson-{{ lesson.id }}" class="hidden p-4 bg-blue-50 border-t border-blue-100">
+                        <form method="post" enctype="multipart/form-data" class="space-y-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="edit_lesson">
+                            <input type="hidden" name="lesson_id" value="{{ lesson.id }}">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Titre</label>
+                                    <input type="text" name="lesson_title" value="{{ lesson.title }}" class="form-input text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Type</label>
+                                    <select name="content_type" class="form-input text-sm">
+                                        {% for val, label in content_types %}
+                                        <option value="{{ val }}" {% if lesson.content_type == val %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Mini-description</label>
+                                <input type="text" name="lesson_description" value="{{ lesson.description }}" class="form-input text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">URL vidéo YouTube</label>
+                                <input type="url" name="video_url" value="{{ lesson.video_url }}" class="form-input text-sm" placeholder="https://youtube.com/watch?v=...">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Contenu texte</label>
+                                <textarea name="text_content" rows="3" class="form-input text-sm">{{ lesson.text_content }}</textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Durée (min)</label>
+                                    <input type="number" name="duration_minutes" value="{{ lesson.duration_minutes }}" class="form-input text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">Fichier (PDF/slides)</label>
+                                    <input type="file" name="lesson_file" class="form-input text-sm">
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" name="is_preview" id="preview-{{ lesson.id }}" {% if lesson.is_preview %}checked{% endif %}>
+                                <label for="preview-{{ lesson.id }}" class="text-xs text-gray-600">Aperçu gratuit</label>
+                            </div>
+                            <button type="submit" class="btn-primary text-sm">Enregistrer</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Ajouter une leçon -->
+                <div class="p-4 border-t border-gray-100">
+                    <button onclick="document.getElementById('add-lesson-{{ module.id }}').classList.toggle('hidden')"
+                            class="text-sm text-brand-green-500 hover:text-brand-green-600 font-medium flex items-center gap-1">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Ajouter une leçon
+                    </button>
+                    <form method="post" enctype="multipart/form-data" id="add-lesson-{{ module.id }}" class="hidden mt-3 space-y-3 bg-green-50 rounded-lg p-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_lesson">
+                        <input type="hidden" name="module_id" value="{{ module.id }}">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Titre de la leçon *</label>
+                                <input type="text" name="lesson_title" required class="form-input text-sm" placeholder="Ex: Créer votre premier tableau">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Type de contenu</label>
+                                <select name="content_type" class="form-input text-sm">
+                                    {% for val, label in content_types %}
+                                    <option value="{{ val }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Mini-description</label>
+                            <input type="text" name="lesson_description" class="form-input text-sm" placeholder="Résumé court de la leçon">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">URL vidéo YouTube</label>
+                            <input type="url" name="video_url" class="form-input text-sm" placeholder="https://youtube.com/watch?v=...">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Contenu texte (exercice, explications...)</label>
+                            <textarea name="text_content" rows="3" class="form-input text-sm" placeholder="Description, exercice ou contenu complémentaire..."></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Durée (min)</label>
+                                <input type="number" name="duration_minutes" value="5" min="1" class="form-input text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-1">Fichier PDF/slides</label>
+                                <input type="file" name="lesson_file" class="form-input text-sm">
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" name="is_preview" id="new-preview-{{ module.id }}">
+                            <label for="new-preview-{{ module.id }}" class="text-xs text-gray-600">Aperçu gratuit</label>
+                        </div>
+                        <button type="submit" class="btn-primary text-sm">Ajouter la leçon</button>
+                    </form>
+                </div>
+
+                <!-- Quiz associés -->
+                {% if module_quizzes %}
+                {% with quizzes=module_quizzes|dictsort:"0" %}
+                {% for mid, qs in module_quizzes.items %}
+                {% if mid == module.id and qs %}
+                <div class="p-4 border-t border-gray-100 bg-purple-50">
+                    <p class="text-xs font-semibold text-purple-700 uppercase mb-2">Quiz associés</p>
+                    {% for quiz in qs %}
+                    <div class="flex items-center gap-2 text-sm text-purple-600">
+                        <i data-lucide="{% if quiz.is_intermediate %}clipboard-check{% else %}award{% endif %}" class="w-4 h-4"></i>
+                        {{ quiz.title }} ({{ quiz.question_count }}/{{ quiz.expected_questions }} questions)
+                    </div>
+                    {% endfor %}
+                    <p class="text-xs text-purple-500 mt-2">
+                        <a href="/admin/quizzes/quiz/?module__id__exact={{ module.id }}" class="underline" target="_blank">Gérer les quiz dans l'admin Django</a>
+                    </p>
+                </div>
+                {% endif %}
+                {% endfor %}
+                {% endwith %}
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="bg-gray-50 rounded-xl border border-dashed border-gray-300 p-12 text-center">
+                <i data-lucide="layers" class="w-12 h-12 text-gray-300 mx-auto mb-4"></i>
+                <p class="text-gray-500 mb-2">Aucun module pour le moment.</p>
+                <p class="text-sm text-gray-400">Cliquez sur « Ajouter un module » ci-dessus pour commencer à structurer votre cours.</p>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <!-- ═══ ONGLET INFOS DU COURS ═══ -->
+        <div x-show="tab==='info'" style="display: none;">
+            <form method="post" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_course">
+
+                <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Titre</label>
+                        <input type="text" name="title" value="{{ course.title }}" class="form-input">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
+                            <select name="category" class="form-input">
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if cat.id == course.category_id %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Niveau</label>
+                            <select name="level" class="form-input">
+                                {% for value, label in levels %}
+                                <option value="{{ value }}" {% if value == course.level %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Description courte</label>
+                        <input type="text" name="short_description" value="{{ course.short_description }}" class="form-input" maxlength="300">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Description complète</label>
+                        <textarea name="description" rows="4" class="form-input">{{ course.description }}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Programme détaillé (1 point par ligne)</label>
+                        <textarea name="programme" rows="4" class="form-input">{{ course.programme }}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Compétences (séparées par virgules)</label>
+                        <input type="text" name="skills" value="{{ course.skills }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Vidéo de présentation (YouTube)</label>
+                        <input type="url" name="promo_video_url" value="{{ course.promo_video_url }}" class="form-input">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Durée (semaines)</label>
+                            <input type="number" name="duration_weeks" value="{{ course.duration_weeks }}" min="1" class="form-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Miniature</label>
+                            <input type="file" name="thumbnail" accept="image/*" class="form-input">
+                            {% if course.thumbnail %}
+                            <img src="{{ course.thumbnail.url }}" alt="" class="mt-2 w-24 h-16 rounded object-cover">
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" name="is_free" id="edit-is-free" {% if course.is_free %}checked{% endif %}>
+                        <label for="edit-is-free" class="text-sm text-gray-700">Cours gratuit</label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="btn-primary">Enregistrer les modifications</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Alpine.js pour les onglets -->
+<!-- Alpine.js déjà chargé dans base.html -->
+<script>
+function toggleEditLesson(lessonId) {
+    const el = document.getElementById('edit-lesson-' + lessonId);
+    if (el) el.classList.toggle('hidden');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} — LearnerWorld{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- En-tête -->
+    <div class="mb-8">
+        <a href="{% url 'course_detail' slug=quiz.module.course.slug %}" class="text-sm text-brand-green-500 hover:underline flex items-center gap-1 mb-3">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> {{ quiz.module.course.title }}
+        </a>
+        <div class="flex items-center gap-3 mb-2">
+            {% if quiz.is_intermediate %}
+                <span class="px-3 py-1 bg-blue-100 text-blue-700 text-sm rounded-full font-medium">Test intermédiaire</span>
+            {% else %}
+                <span class="px-3 py-1 bg-brand-orange-100 text-brand-orange-700 text-sm rounded-full font-medium">Examen de chapitre</span>
+            {% endif %}
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900">{{ quiz.title }}</h1>
+        {% if quiz.description %}
+            <p class="text-gray-600 mt-2">{{ quiz.description }}</p>
+        {% endif %}
+
+        <!-- Règles du quiz -->
+        <div class="mt-4 p-4 rounded-lg {% if quiz.is_intermediate %}bg-blue-50 border border-blue-200{% else %}bg-brand-orange-50 border border-brand-orange-200{% endif %}">
+            <p class="text-sm {% if quiz.is_intermediate %}text-blue-800{% else %}text-brand-orange-800{% endif %}">
+                {% if quiz.is_intermediate %}
+                    📝 <strong>Test intermédiaire :</strong> {{ quiz.question_count }} questions.
+                    Vous devez obtenir <strong>100%</strong> pour valider.
+                    En cas d'erreur, un <strong>indice</strong> vous sera donné (pas la réponse).
+                {% else %}
+                    📋 <strong>Examen de chapitre :</strong> {{ quiz.question_count }} questions.
+                    Minimum requis : <strong>80%</strong>.
+                    Des indices et explications vous aideront à progresser.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if already_passed %}
+        <div class="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <p class="text-sm text-green-700">✅ Vous avez déjà réussi ce quiz. Vous pouvez le repasser pour vous entraîner.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Questions -->
+    <form method="post" action="{% url 'submit_quiz' quiz_id=quiz.id %}">
+        {% csrf_token %}
+        <div class="space-y-6">
+            {% for question in questions %}
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-start gap-3 mb-4">
+                    <span class="w-8 h-8 bg-brand-green-100 text-brand-green-700 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">{{ forloop.counter }}</span>
+                    <p class="text-gray-900 font-medium">{{ question.text }}</p>
+                </div>
+                <div class="space-y-2 ml-11">
+                    {% for choice in question.choices.all %}
+                    <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-brand-green-300 hover:bg-brand-green-50 cursor-pointer transition-all">
+                        <input type="radio" name="question_{{ question.id }}" value="{{ choice.id }}"
+                               class="w-4 h-4 text-brand-green-500 focus:ring-brand-green-500" required>
+                        <span class="text-sm text-gray-700">{{ choice.text }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-8 text-center">
+            <button type="submit" class="btn-primary text-lg px-8 py-3">
+                Soumettre mes réponses
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

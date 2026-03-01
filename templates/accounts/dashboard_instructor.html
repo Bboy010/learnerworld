@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Espace Formateur — LearnerWorld{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- En-tête avec photo de profil -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div class="flex items-center gap-4">
+            <img src="{{ user.avatar_url }}" alt="Profil" class="w-14 h-14 rounded-full object-cover border-2 border-brand-green-400">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Bonjour, {{ user.first_name|default:user.username }} !</h1>
+                <p class="text-gray-500">Espace Formateur — {{ total_courses }} cours · {{ total_students }} étudiants</p>
+            </div>
+        </div>
+        <a href="{% url 'instructor_add_course' %}" class="btn-primary flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i> Nouveau cours
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-xl p-4 border border-gray-200">
+            <p class="text-sm text-gray-500">Mes cours</p>
+            <p class="text-2xl font-bold text-gray-900">{{ total_courses }}</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-200">
+            <p class="text-sm text-gray-500">Publiés</p>
+            <p class="text-2xl font-bold text-green-600">{{ published_courses }}</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-200">
+            <p class="text-sm text-gray-500">Étudiants totaux</p>
+            <p class="text-2xl font-bold text-brand-green-500">{{ total_students }}</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-200">
+            <p class="text-sm text-gray-500">Brouillons</p>
+            <p class="text-2xl font-bold text-gray-400">{{ total_courses|add:"-"|add:published_courses }}</p>
+        </div>
+    </div>
+
+    <!-- Guide de bonne conduite -->
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-8">
+        <h3 class="font-bold text-blue-800 flex items-center gap-2 mb-3">
+            <i data-lucide="book-check" class="w-5 h-5"></i>
+            Guide de création de cours
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-blue-700">
+            <div class="flex items-start gap-2">
+                <span class="flex-shrink-0 w-6 h-6 bg-blue-200 rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                <div>
+                    <p class="font-semibold">Structurez le contenu</p>
+                    <p class="text-blue-600">Organisez en modules clairs. Chaque leçon = 1 vidéo + 1 mini-description + 1 exercice.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-2">
+                <span class="flex-shrink-0 w-6 h-6 bg-blue-200 rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                <div>
+                    <p class="font-semibold">Expliquez clairement</p>
+                    <p class="text-blue-600">Vidéos courtes (5-15 min). Allez à l'essentiel. Illustrez avec des exemples concrets.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-2">
+                <span class="flex-shrink-0 w-6 h-6 bg-blue-200 rounded-full flex items-center justify-center text-xs font-bold">3</span>
+                <div>
+                    <p class="font-semibold">Évaluez régulièrement</p>
+                    <p class="text-blue-600">Test intermédiaire (5 questions, 100%) par sous-section. Examen (10 questions, 80%) par chapitre.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ MES COURS ═══ -->
+    <div class="bg-white rounded-xl border border-gray-200">
+        <div class="p-6 border-b border-gray-200">
+            <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <i data-lucide="library" class="w-5 h-5 text-brand-green-500"></i>
+                Mes cours
+            </h2>
+        </div>
+        <div class="divide-y divide-gray-100">
+            {% for course in courses %}
+            <div class="p-6 hover:bg-gray-50 transition-colors">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <!-- Miniature -->
+                    <div class="flex-shrink-0">
+                        {% if course.thumbnail %}
+                        <img src="{{ course.thumbnail.url }}" alt="" class="w-32 h-20 rounded-lg object-cover">
+                        {% else %}
+                        <div class="w-32 h-20 rounded-lg bg-gray-200 flex items-center justify-center">
+                            <i data-lucide="image" class="w-8 h-8 text-gray-400"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <!-- Infos -->
+                    <div class="flex-1">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-bold text-gray-900">{{ course.title }}</h3>
+                                <p class="text-sm text-gray-500 mt-0.5">{{ course.category.name }} · {{ course.get_level_display }} · {{ course.lesson_count }} leçons</p>
+                            </div>
+                            {% if course.is_published %}
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700">Publié</span>
+                            {% else %}
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-700">Brouillon</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-gray-600 mt-1">{{ course.student_count }} étudiant{{ course.student_count|pluralize }}</p>
+                        <!-- Actions -->
+                        <div class="flex items-center gap-3 mt-3">
+                            <a href="{% url 'instructor_edit_course' course.id %}"
+                               class="px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center gap-1">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Modifier le contenu
+                            </a>
+                            {% if course.is_published %}
+                            <a href="{% url 'course_detail' course.slug %}"
+                               class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors flex items-center gap-1">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Voir
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'instructor_delete_course' course.id %}"
+                               class="px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center gap-1">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Supprimer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-12 text-center">
+                <i data-lucide="book-plus" class="w-12 h-12 text-gray-300 mx-auto mb-4"></i>
+                <p class="text-gray-500 mb-4">Vous n'avez pas encore de cours.</p>
+                <a href="{% url 'instructor_add_course' %}" class="btn-primary">Créer mon premier cours</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Derniers inscrits -->
+    {% if recent_enrollments %}
+    <div class="bg-white rounded-xl border border-gray-200 mt-8">
+        <div class="p-6 border-b border-gray-200">
+            <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-5 h-5 text-brand-orange-500"></i>
+                Derniers inscrits à vos cours
+            </h2>
+        </div>
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-3">
+            {% for enrollment in recent_enrollments %}
+            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                <img src="{{ enrollment.user.avatar_url }}" alt="" class="w-8 h-8 rounded-full object-cover">
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-gray-900 truncate">{{ enrollment.user.get_full_name|default:enrollment.user.username }}</p>
+                    <p class="text-xs text-gray-500">{{ enrollment.course.title }} — {{ enrollment.enrolled_at|timesince }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

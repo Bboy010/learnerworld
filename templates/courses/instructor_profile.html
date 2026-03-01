@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ instructor.get_full_name }} — Formateur LearnerWorld{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <!-- Profil du formateur -->
+    <div class="bg-white rounded-2xl shadow-sm p-8 mb-8">
+        <div class="flex flex-col md:flex-row items-start gap-6">
+            <img src="{{ instructor.avatar_url }}" alt="{{ instructor.get_full_name }}"
+                 class="w-24 h-24 rounded-full object-cover bg-gray-200">
+            <div class="flex-1">
+                <h1 class="text-2xl font-bold text-gray-900 mb-1">{{ instructor.get_full_name }}</h1>
+                <p class="text-brand-green-500 font-medium mb-3">Formateur</p>
+                {% if instructor.bio %}
+                    <p class="text-gray-600 mb-4">{{ instructor.bio }}</p>
+                {% endif %}
+                <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                    {% if instructor.city %}
+                        <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-4 h-4"></i> {{ instructor.city }}, {{ instructor.country }}</span>
+                    {% endif %}
+                    <span class="flex items-center gap-1"><i data-lucide="book-open" class="w-4 h-4"></i> {{ courses.count }} cours</span>
+                    <span class="flex items-center gap-1"><i data-lucide="users" class="w-4 h-4"></i> {{ total_students }} apprenants</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cours du formateur -->
+    <h2 class="text-xl font-bold text-gray-900 mb-4">Cours de {{ instructor.first_name }}</h2>
+    {% if courses %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for course in courses %}
+        <a href="{{ course.get_absolute_url }}" class="card overflow-hidden group">
+            <div class="h-40 bg-gradient-to-br from-brand-green-400 to-brand-green-600 relative">
+                {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                {% else %}
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-12 h-12 text-white/30"></i>
+                    </div>
+                {% endif %}
+                {% if course.is_free %}
+                    <span class="absolute top-3 right-3 bg-brand-orange-500 text-white text-xs font-semibold px-2 py-1 rounded-full">Gratuit</span>
+                {% endif %}
+            </div>
+            <div class="p-4">
+                <span class="text-xs text-brand-green-600 font-semibold">{{ course.category.name }}</span>
+                <h3 class="font-semibold text-gray-900 mt-1 group-hover:text-brand-green-500 transition-colors">{{ course.title }}</h3>
+                <div class="flex items-center justify-between text-xs text-gray-400 mt-3 pt-3 border-t border-gray-100">
+                    <span>{{ course.get_level_display }}</span>
+                    <span>{{ course.total_lessons }} leçons</span>
+                    <span>{{ course.enrolled_count }} inscrits</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-gray-500 text-center py-8">Ce formateur n'a pas encore publié de cours.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Résultat — {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Résultat global -->
+    <div class="text-center mb-8">
+        {% if attempt.passed %}
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="check-circle" class="w-10 h-10 text-green-500"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Bravo ! Vous avez réussi ! 🎉</h1>
+        {% else %}
+            <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="x-circle" class="w-10 h-10 text-red-500"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Pas encore... Persévérez ! 💪</h1>
+        {% endif %}
+
+        <div class="flex items-center justify-center gap-4 text-sm text-gray-600 mb-4">
+            <span>Score : <strong class="text-lg {% if attempt.passed %}text-green-600{% else %}text-red-600{% endif %}">{{ attempt.score_percent }}%</strong></span>
+            <span>·</span>
+            <span>{{ attempt.score }}/{{ attempt.total_points }} points</span>
+            <span>·</span>
+            <span>Minimum requis : {{ quiz.passing_score }}%</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+            {% if quiz.is_intermediate %}
+                <span class="px-3 py-1 bg-blue-100 text-blue-700 text-sm rounded-full font-medium">Test intermédiaire</span>
+            {% else %}
+                <span class="px-3 py-1 bg-brand-orange-100 text-brand-orange-700 text-sm rounded-full font-medium">Examen de chapitre</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Rappel des règles -->
+    {% if not attempt.passed %}
+    <div class="p-4 rounded-lg mb-6 {% if is_intermediate %}bg-blue-50 border border-blue-200{% else %}bg-brand-orange-50 border border-brand-orange-200{% endif %}">
+        <p class="text-sm {% if is_intermediate %}text-blue-800{% else %}text-brand-orange-800{% endif %}">
+            {% if is_intermediate %}
+                💡 <strong>Test intermédiaire :</strong> Consultez les indices ci-dessous. La bonne réponse
+                n'est pas révélée — c'est à vous de la trouver ! Révisez la leçon et réessayez.
+            {% else %}
+                💡 <strong>Examen :</strong> Consultez les indices et explications ci-dessous pour comprendre
+                vos erreurs, puis réessayez.
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Détail des réponses -->
+    <div class="space-y-4 mb-8">
+        {% for r in results %}
+        <div class="bg-white rounded-xl shadow-sm p-5 border-l-4
+            {% if r.is_correct %}border-green-500{% else %}border-red-400{% endif %}">
+
+            <!-- Question -->
+            <div class="flex items-start gap-3 mb-3">
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0
+                    {% if r.is_correct %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                    {{ forloop.counter }}
+                </span>
+                <p class="text-gray-900 font-medium">{{ r.question.text }}</p>
+            </div>
+
+            <!-- Réponse donnée -->
+            <div class="ml-10 space-y-2">
+                <div class="flex items-center gap-2 p-2 rounded-lg
+                    {% if r.is_correct %}bg-green-50{% else %}bg-red-50{% endif %}">
+                    {% if r.is_correct %}
+                        <i data-lucide="check" class="w-4 h-4 text-green-500 flex-shrink-0"></i>
+                        <span class="text-sm text-green-700">{{ r.selected.text }}</span>
+                    {% else %}
+                        <i data-lucide="x" class="w-4 h-4 text-red-500 flex-shrink-0"></i>
+                        <span class="text-sm text-red-600 line-through">{{ r.selected.text }}</span>
+                    {% endif %}
+                </div>
+
+                {% if not r.is_correct %}
+                    {# === BONNE RÉPONSE : affichée UNIQUEMENT pour les EXAMENS === #}
+                    {% if is_exam %}
+                    <div class="flex items-center gap-2 p-2 rounded-lg bg-green-50">
+                        <i data-lucide="check" class="w-4 h-4 text-green-500 flex-shrink-0"></i>
+                        <span class="text-sm text-green-700 font-medium">Bonne réponse : {{ r.correct.text }}</span>
+                    </div>
+                    {% endif %}
+
+                    {# === INDICE : affiché pour tests intermédiaires ET examens === #}
+                    {% if r.hint %}
+                    <div class="p-3 bg-yellow-50 border border-yellow-200 rounded-lg mt-2">
+                        <p class="text-sm text-yellow-800">
+                            <strong>💡 Indice :</strong> {{ r.hint }}
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    {# === EXPLICATION : affichée UNIQUEMENT pour les EXAMENS === #}
+                    {% if is_exam and r.explanation %}
+                    <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg mt-2">
+                        <p class="text-sm text-blue-800">
+                            <strong>📖 Explication :</strong> {{ r.explanation }}
+                        </p>
+                    </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-center gap-4">
+        {% if not attempt.passed %}
+            <a href="{% url 'take_quiz' quiz_id=quiz.id %}" class="btn-primary">Réessayer</a>
+        {% endif %}
+        <a href="{% url 'course_detail' slug=course.slug %}" class="btn-outline">Retour au cours</a>
+        <a href="{% url 'quiz_results' quiz_id=quiz.id %}" class="text-sm text-gray-500 hover:underline">Historique</a>
+    </div>
+</div>
+{% endblock %}

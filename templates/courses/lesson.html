@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.75rem; }
+    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col lg:flex-row gap-6">
+
+        <!-- Sidebar : Plan du cours -->
+        <aside class="lg:w-72 flex-shrink-0 order-2 lg:order-1">
+            <div class="bg-white rounded-xl shadow-sm sticky top-20 max-h-[80vh] overflow-y-auto">
+                <div class="p-4 border-b border-gray-100">
+                    <a href="{% url 'course_detail' slug=course.slug %}" class="text-sm text-brand-green-500 hover:underline flex items-center gap-1">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour au cours
+                    </a>
+                    <h3 class="font-semibold text-gray-900 mt-2 text-sm">{{ course.title }}</h3>
+                    <div class="progress-bar mt-2"><div class="progress-fill" style="width: {{ user_progress }}%"></div></div>
+                    <p class="text-xs text-gray-500 mt-1">{{ user_progress }}% complété</p>
+                </div>
+
+                {% for module in course.modules.all %}
+                <div class="border-b border-gray-50 last:border-0">
+                    <div class="px-4 py-2 bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        {{ module.title }}
+                    </div>
+                    {% for l in module.lessons.all %}
+                    <a href="{% url 'lesson_view' slug=course.slug lesson_id=l.id %}"
+                       class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-brand-green-50 transition-colors
+                           {% if l.id == lesson.id %}bg-brand-green-50 text-brand-green-700 font-medium border-l-3 border-brand-green-500
+                           {% else %}text-gray-600{% endif %}">
+                        {% if l.id in completed_lessons %}
+                            <i data-lucide="check-circle" class="w-4 h-4 text-brand-green-500 flex-shrink-0"></i>
+                        {% elif l.content_type == 'video' %}
+                            <i data-lucide="play-circle" class="w-4 h-4 flex-shrink-0"></i>
+                        {% else %}
+                            <i data-lucide="file-text" class="w-4 h-4 flex-shrink-0"></i>
+                        {% endif %}
+                        <span class="truncate">{{ l.title }}</span>
+                    </a>
+                    {% endfor %}
+
+                    <!-- Quiz du module dans la sidebar -->
+                    {% for quiz in module.quizzes.all %}
+                    <a href="{% url 'take_quiz' quiz_id=quiz.id %}"
+                       class="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-blue-50 transition-colors
+                           {% if quiz.is_intermediate %}text-blue-600{% else %}text-brand-orange-600{% endif %}">
+                        {% if quiz.is_intermediate %}
+                            <i data-lucide="clipboard-check" class="w-4 h-4 flex-shrink-0"></i>
+                        {% else %}
+                            <i data-lucide="file-check" class="w-4 h-4 flex-shrink-0"></i>
+                        {% endif %}
+                        <span class="truncate">{{ quiz.title }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <!-- Contenu principal -->
+        <main class="flex-1 order-1 lg:order-2">
+            <!-- En-tête de la leçon -->
+            <div class="mb-4">
+                <p class="text-sm text-gray-500 mb-1">{{ lesson.module.title }} · Leçon {{ lesson.order }}</p>
+                <h1 class="text-2xl font-bold text-gray-900">{{ lesson.title }}</h1>
+                {% if lesson.description %}
+                    <p class="text-gray-600 mt-2">{{ lesson.description }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Contenu de la leçon -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
+                {% if lesson.content_type == 'video' and lesson.video_embed_url %}
+                    <!-- Lecteur vidéo YouTube/Vimeo -->
+                    <div class="video-container">
+                        <iframe src="{{ lesson.video_embed_url }}?rel=0&modestbranding=1"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    </div>
+                {% elif lesson.content_type == 'text' %}
+                    <div class="p-6 prose max-w-none">{{ lesson.text_content|safe }}</div>
+                {% elif lesson.content_type == 'pdf' and lesson.file %}
+                    {% if can_download_pdf %}
+                        <div class="p-6">
+                            <embed src="{{ lesson.file.url }}" type="application/pdf" width="100%" height="600px" class="rounded-lg">
+                            <a href="{{ lesson.file.url }}" download class="inline-flex items-center gap-2 mt-4 text-brand-green-500 font-semibold hover:underline">
+                                <i data-lucide="download" class="w-4 h-4"></i> Télécharger le PDF
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="p-6 text-center">
+                            <i data-lucide="lock" class="w-12 h-12 text-gray-300 mx-auto mb-3"></i>
+                            <p class="text-gray-600 mb-3">Les fichiers PDF sont réservés aux abonnés Essentiel et Premium.</p>
+                            <a href="{% url 'pricing' %}" class="btn-secondary text-sm">Voir les tarifs</a>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <!-- Texte complémentaire sous la vidéo -->
+            {% if lesson.content_type == 'video' and lesson.text_content %}
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h3 class="font-semibold text-gray-900 mb-3">Notes de la leçon</h3>
+                <div class="text-gray-600 leading-relaxed">{{ lesson.text_content|linebreaks }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Marquer comme terminée + Navigation -->
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                {% if prev_lesson %}
+                    <a href="{% url 'lesson_view' slug=course.slug lesson_id=prev_lesson.id %}"
+                       class="btn-outline text-sm flex items-center gap-2">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Précédent
+                    </a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+
+                {% if not progress.completed %}
+                    <form method="post" action="{% url 'complete_lesson' slug=course.slug lesson_id=lesson.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary text-sm flex items-center gap-2">
+                            <i data-lucide="check" class="w-4 h-4"></i> Marquer comme terminée
+                        </button>
+                    </form>
+                {% else %}
+                    <span class="flex items-center gap-2 text-brand-green-500 font-semibold text-sm">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i> Leçon terminée
+                    </span>
+                {% endif %}
+
+                {% if next_lesson %}
+                    <a href="{% url 'lesson_view' slug=course.slug lesson_id=next_lesson.id %}"
+                       class="btn-primary text-sm flex items-center gap-2">
+                        Suivant <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                {% else %}
+                    <a href="{% url 'course_detail' slug=course.slug %}" class="btn-primary text-sm">
+                        Fin du cours
+                    </a>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

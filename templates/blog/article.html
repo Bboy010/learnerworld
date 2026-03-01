@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} — Blog LearnerWorld{% endblock %}
+
+{% block content %}
+<article class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <!-- En-tête -->
+    <header class="mb-8">
+        <div class="flex items-center gap-3 mb-4">
+            {% if article.category %}
+            <a href="{% url 'blog_list' %}?categorie={{ article.category.slug }}"
+               class="text-sm text-brand-green-600 font-semibold hover:underline">{{ article.category.name }}</a>
+            <span class="text-gray-300">·</span>
+            {% endif %}
+            <span class="text-sm text-gray-500">{{ article.read_time_minutes }} min de lecture</span>
+        </div>
+
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">{{ article.title }}</h1>
+
+        {% if article.excerpt %}
+        <p class="text-lg text-gray-600 mb-6">{{ article.excerpt }}</p>
+        {% endif %}
+
+        <div class="flex items-center gap-3 pb-6 border-b border-gray-200">
+            <img src="{{ article.author.avatar_url }}" alt="{{ article.author.get_full_name }}"
+                 class="w-10 h-10 rounded-full object-cover bg-gray-200">
+            <div>
+                <a href="{% url 'instructor_profile' username=article.author.username %}"
+                   class="text-sm font-semibold text-gray-900 hover:text-brand-green-500">
+                    {{ article.author.get_full_name }}
+                </a>
+                <p class="text-xs text-gray-500">
+                    Publié le {{ article.published_at|date:"d F Y" }}
+                    {% if article.updated_at > article.published_at %}
+                    · Mis à jour le {{ article.updated_at|date:"d F Y" }}
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Image de couverture -->
+    {% if article.cover_image %}
+    <div class="rounded-2xl overflow-hidden mb-8">
+        <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" class="w-full h-auto">
+    </div>
+    {% endif %}
+
+    <!-- Contenu de l'article -->
+    <div class="prose prose-lg max-w-none mb-12
+                prose-headings:text-gray-900 prose-headings:font-bold
+                prose-p:text-gray-700 prose-p:leading-relaxed
+                prose-a:text-brand-green-500 prose-a:no-underline hover:prose-a:underline
+                prose-img:rounded-xl prose-img:shadow-sm
+                prose-code:bg-gray-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
+                prose-blockquote:border-brand-green-500 prose-blockquote:bg-brand-green-50 prose-blockquote:rounded-r-lg prose-blockquote:py-1">
+        {{ article.content|safe }}
+    </div>
+
+    <!-- Partage -->
+    <div class="flex items-center gap-4 py-6 border-t border-b border-gray-200 mb-10">
+        <span class="text-sm font-semibold text-gray-700">Partager :</span>
+        <a href="https://wa.me/?text={{ article.title }}%20{{ request.build_absolute_uri }}" target="_blank"
+           class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 hover:bg-green-200 transition-colors">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+        </a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank"
+           class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 hover:bg-blue-200 transition-colors">
+            <i data-lucide="facebook" class="w-5 h-5"></i>
+        </a>
+        <a href="https://twitter.com/intent/tweet?text={{ article.title }}&url={{ request.build_absolute_uri }}" target="_blank"
+           class="w-10 h-10 bg-sky-100 rounded-full flex items-center justify-center text-sky-600 hover:bg-sky-200 transition-colors">
+            <i data-lucide="twitter" class="w-5 h-5"></i>
+        </a>
+    </div>
+
+    <!-- Articles similaires -->
+    {% if related_articles %}
+    <section>
+        <h2 class="text-xl font-bold text-gray-900 mb-6">Articles similaires</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for related in related_articles %}
+            <a href="{{ related.get_absolute_url }}" class="card overflow-hidden group">
+                <div class="h-36 bg-gradient-to-br from-gray-200 to-gray-300 relative">
+                    {% if related.cover_image %}
+                        <img src="{{ related.cover_image.url }}" alt="{{ related.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    {% else %}
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-8 h-8 text-gray-400"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-sm text-gray-900 group-hover:text-brand-green-500 transition-colors line-clamp-2">{{ related.title }}</h3>
+                    <p class="text-xs text-gray-500 mt-2">{{ related.read_time_minutes }} min</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- CTA -->
+    <div class="mt-12 bg-brand-green-50 rounded-2xl p-8 text-center">
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Envie d'apprendre ?</h3>
+        <p class="text-gray-600 mb-4">Découvrez nos cours en ligne pour développer vos compétences</p>
+        <a href="{% url 'course_catalog' %}" class="btn-primary">Voir les cours</a>
+    </div>
+</article>
+{% endblock %}

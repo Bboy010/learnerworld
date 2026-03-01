@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# Django
+db.sqlite3
+staticfiles/
+media/courses/
+media/avatars/
+media/certificates/
+
+# IDE
+.vscode/
+.idea/
+*.swp

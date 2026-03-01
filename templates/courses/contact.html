@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact — LearnerWorld{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl font-bold text-gray-900 mb-3">Contactez-nous</h1>
+        <p class="text-gray-600">Une question ? Un partenariat ? Nous sommes là pour vous aider.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Infos de contact -->
+        <div class="space-y-6">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 bg-brand-green-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="mail" class="w-5 h-5 text-brand-green-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Email</h3>
+                        <p class="text-sm text-gray-600">contact@learnerworld.ci</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 bg-brand-orange-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="phone" class="w-5 h-5 text-brand-orange-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Téléphone</h3>
+                        <p class="text-sm text-gray-600">+225 07 XX XX XX XX</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-blue-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Localisation</h3>
+                        <p class="text-sm text-gray-600">Abidjan, Côte d'Ivoire</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="clock" class="w-5 h-5 text-green-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Réponse</h3>
+                        <p class="text-sm text-gray-600">Sous 48h ouvrées</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm p-8">
+                <h2 class="text-lg font-bold text-gray-900 mb-6">Envoyez-nous un message</h2>
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
+                            <input type="text" name="name" required class="form-input" placeholder="Votre nom">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                            <input type="email" name="email" required class="form-input" placeholder="votre@email.com">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Sujet</label>
+                        <select name="subject" class="form-input">
+                            <option value="question">Question générale</option>
+                            <option value="technique">Problème technique</option>
+                            <option value="partenariat">Partenariat / Formateur</option>
+                            <option value="facturation">Facturation / Paiement</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Message *</label>
+                        <textarea name="message" rows="5" required class="form-input" placeholder="Décrivez votre demande..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary flex items-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i> Envoyer le message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

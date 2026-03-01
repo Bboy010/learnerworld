@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Certificat {{ certificate.certificate_id }} — LearnerWorld{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <!-- Certificat visuel -->
+    <div class="bg-white rounded-2xl shadow-lg border-2 border-brand-green-200 p-8 md:p-12 text-center relative overflow-hidden">
+        <!-- Accent coins -->
+        <div class="absolute top-0 left-0 w-16 h-16 bg-brand-green-500"></div>
+        <div class="absolute bottom-0 right-0 w-16 h-16 bg-brand-orange-500"></div>
+
+        <div class="relative">
+            <!-- Logo -->
+            <div class="flex items-center justify-center gap-2 mb-4">
+                <div class="w-8 h-8 bg-brand-green-500 rounded-lg flex items-center justify-center">
+                    <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+                </div>
+                <span class="text-lg font-bold">
+                    <span class="text-brand-green-500">Learner</span><span class="text-brand-orange-500">World</span>
+                </span>
+            </div>
+
+            <p class="text-sm text-gray-500 mb-6">Plateforme d'apprentissage en ligne</p>
+
+            <!-- Titre -->
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">CERTIFICAT</h1>
+            <p class="text-gray-500 tracking-widest text-sm mb-8">DE COMPLÉTION</p>
+
+            <div class="w-24 h-0.5 bg-brand-orange-500 mx-auto mb-8"></div>
+
+            <!-- Détails -->
+            <p class="text-gray-500 mb-3">Ce certificat est décerné à</p>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+                {{ certificate.user.get_full_name|default:certificate.user.username }}
+            </h2>
+            <div class="w-48 h-px bg-brand-green-300 mx-auto mb-6"></div>
+
+            <p class="text-gray-500 mb-3">pour avoir complété avec succès le cours</p>
+            <h3 class="text-xl font-bold text-brand-green-600 mb-8">« {{ certificate.course.title }} »</h3>
+
+            <!-- Pied -->
+            <div class="flex items-center justify-between text-sm text-gray-500 pt-6 border-t border-gray-200">
+                <div class="text-left">
+                    <p class="font-medium text-gray-700">Date : {{ certificate.issued_at|date:"d/m/Y" }}</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-xs">Formateur</p>
+                    <p class="font-medium text-gray-700">{{ certificate.course.instructor.get_full_name }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-medium text-gray-700">N° {{ certificate.certificate_id }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-center gap-4 mt-8">
+        {% if certificate.pdf_file %}
+        <a href="{% url 'download_certificate' certificate_id=certificate.certificate_id %}"
+           class="btn-primary flex items-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i> Télécharger le PDF
+        </a>
+        {% endif %}
+        <a href="{% url 'dashboard' %}" class="btn-outline flex items-center gap-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Tableau de bord
+        </a>
+    </div>
+
+    <!-- Lien de vérification -->
+    <div class="text-center mt-6">
+        <p class="text-sm text-gray-500">
+            Lien de vérification :
+            <a href="{% url 'verify_certificate' certificate_id=certificate.certificate_id %}"
+               class="text-brand-green-500 hover:underline">
+                learnerworld.ci/certificat/{{ certificate.certificate_id }}
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}

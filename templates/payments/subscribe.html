@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}S'abonner {{ plan_name }} — LearnerWorld{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">Confirmer votre abonnement</h1>
+        <p class="text-gray-600 mt-2">Plan {{ plan_name }} — {{ duration_label }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+        <!-- Récapitulatif -->
+        <div class="text-center mb-6 pb-6 border-b border-gray-100">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4
+                {% if plan == 'premium' %}bg-brand-orange-100 text-brand-orange-700
+                {% else %}bg-brand-green-100 text-brand-green-700{% endif %} font-semibold">
+                {{ plan_name }}
+            </div>
+            <div class="text-4xl font-bold text-gray-900">{{ amount|floatformat:0 }} <span class="text-lg text-gray-500">FCFA</span></div>
+            <p class="text-sm text-gray-500 mt-1">{{ duration_label }}</p>
+            {% if is_annual %}
+                <p class="text-sm text-brand-orange-500 font-medium mt-1">🎉 Réduction annuelle de 30% appliquée</p>
+            {% endif %}
+        </div>
+
+        <!-- Inclus -->
+        <div class="mb-6">
+            <h3 class="font-semibold text-gray-700 text-sm mb-3">Inclus dans votre abonnement :</h3>
+            <div class="space-y-2 text-sm text-gray-600">
+                <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-green-500"></i> Tous les cours en illimité</div>
+                <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-green-500"></i> Quiz et exercices</div>
+                {% if features.has_pdf %}<div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-green-500"></i> Téléchargement PDF</div>{% endif %}
+                {% if features.has_certificate %}<div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-green-500"></i> Certificats officiels</div>{% endif %}
+                {% if features.has_support %}<div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-green-500"></i> Support prioritaire</div>{% endif %}
+            </div>
+        </div>
+
+        <!-- Bouton payer -->
+        <form method="post" action="{% url 'initiate_payment' %}">
+            {% csrf_token %}
+            <input type="hidden" name="subscription_type" value="{{ plan }}">
+            <input type="hidden" name="period" value="{{ period }}">
+            <button type="submit" class="w-full py-3 rounded-xl font-bold text-white text-center transition-all
+                {% if plan == 'premium' %}bg-brand-orange-500 hover:bg-brand-orange-600
+                {% else %}bg-brand-green-500 hover:bg-brand-green-600{% endif %}">
+                Payer {{ amount|floatformat:0 }} FCFA
+            </button>
+        </form>
+
+        <p class="text-xs text-gray-400 text-center mt-4">
+            Paiement sécurisé via CinetPay · Orange Money · Wave · MTN Money · Moov Money · Djamo
+        </p>
+    </div>
+
+    <div class="text-center mt-6">
+        <a href="{% url 'pricing' %}" class="text-sm text-gray-500 hover:underline">← Revenir aux tarifs</a>
+    </div>
+</div>
+{% endblock %}

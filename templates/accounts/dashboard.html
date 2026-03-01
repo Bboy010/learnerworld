@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Mon tableau de bord — LearnerWorld{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- En-tête avec photo de profil -->
+    <div class="bg-white rounded-xl border border-gray-200 p-6 mb-8">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <a href="{% url 'profile' %}" class="relative group">
+                <img src="{{ user.avatar_url }}" alt="Photo de profil"
+                     class="w-16 h-16 rounded-full object-cover border-3 border-brand-green-400 group-hover:opacity-80 transition-opacity">
+                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span class="bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded-full">Modifier</span>
+                </div>
+            </a>
+            <div class="flex-1">
+                <h1 class="text-2xl font-bold text-gray-900">
+                    Bonjour, {{ user.first_name|default:user.username }} ! 👋
+                </h1>
+                <p class="text-gray-500 mt-0.5">
+                    {% if user.subscription == 'gratuit' %}
+                    Plan Gratuit — <a href="{% url 'pricing' %}" class="text-brand-orange-500 hover:underline font-medium">Passer à Essentiel ou Premium</a>
+                    {% elif user.subscription == 'essentiel' %}
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+                        <i data-lucide="zap" class="w-3.5 h-3.5"></i> Essentiel
+                    </span>
+                    {% if user.subscription_end %}actif jusqu'au {{ user.subscription_end|date:"d/m/Y" }}{% endif %}
+                    {% elif user.subscription == 'premium' %}
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-brand-orange-100 text-brand-orange-700 rounded-full text-sm font-medium">
+                        <i data-lucide="crown" class="w-3.5 h-3.5"></i> Premium
+                    </span>
+                    {% if user.subscription_end %}actif jusqu'au {{ user.subscription_end|date:"d/m/Y" }}{% endif %}
+                    {% endif %}
+                </p>
+            </div>
+            <div class="flex gap-2">
+                <a href="{% url 'profile' %}" class="btn-outline text-sm flex items-center gap-1">
+                    <i data-lucide="user" class="w-4 h-4"></i> Mon profil
+                </a>
+                <a href="{% url 'course_catalog' %}" class="btn-primary text-sm flex items-center gap-1">
+                    <i data-lucide="compass" class="w-4 h-4"></i> Explorer les cours
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-3 gap-4 mb-8">
+        <div class="bg-white rounded-xl p-4 border border-gray-200 text-center">
+            <p class="text-3xl font-bold text-brand-green-500">{{ total_courses }}</p>
+            <p class="text-sm text-gray-500">Cours suivis</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-200 text-center">
+            <p class="text-3xl font-bold text-brand-orange-500">{{ in_progress }}</p>
+            <p class="text-sm text-gray-500">En cours</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-gray-200 text-center">
+            <p class="text-3xl font-bold text-green-600">{{ completed_courses }}</p>
+            <p class="text-sm text-gray-500">Terminés</p>
+        </div>
+    </div>
+
+    <!-- Mes cours en cours -->
+    {% if enrollment_data %}
+    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i data-lucide="book-open" class="w-5 h-5 text-brand-green-500"></i>
+        Mes cours
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        {% for item in enrollment_data %}
+        <div class="card overflow-hidden">
+            {% if item.enrollment.course.thumbnail %}
+            <img src="{{ item.enrollment.course.thumbnail.url }}" alt="" class="w-full h-36 object-cover">
+            {% else %}
+            <div class="w-full h-36 bg-gradient-to-r from-brand-green-400 to-brand-green-600 flex items-center justify-center">
+                <i data-lucide="book" class="w-12 h-12 text-white opacity-50"></i>
+            </div>
+            {% endif %}
+            <div class="p-4">
+                <p class="text-xs text-gray-500 mb-1">{{ item.enrollment.course.category.name }}</p>
+                <h3 class="font-bold text-gray-900 line-clamp-2 mb-2">{{ item.enrollment.course.title }}</h3>
+                <!-- Barre de progression -->
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="progress-bar flex-1">
+                        <div class="progress-fill" style="width: {{ item.progress }}%"></div>
+                    </div>
+                    <span class="text-sm font-semibold {% if item.progress == 100 %}text-green-600{% else %}text-gray-600{% endif %}">
+                        {{ item.progress }}%
+                    </span>
+                </div>
+                <a href="{% url 'course_detail' item.enrollment.course.slug %}"
+                   class="block text-center py-2 text-sm font-medium rounded-lg transition-colors
+                          {% if item.progress == 100 %}bg-green-100 text-green-700 hover:bg-green-200{% else %}bg-brand-green-50 text-brand-green-600 hover:bg-brand-green-100{% endif %}">
+                    {% if item.progress == 100 %}
+                    <i data-lucide="check-circle" class="w-4 h-4 inline mr-1"></i> Terminé
+                    {% elif item.progress > 0 %}
+                    Continuer le cours →
+                    {% else %}
+                    Commencer →
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-xl border border-gray-200 p-12 text-center mb-8">
+        <i data-lucide="book-open" class="w-16 h-16 text-gray-300 mx-auto mb-4"></i>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Commencez votre apprentissage !</h3>
+        <p class="text-gray-500 mb-6">Vous n'êtes inscrit à aucun cours pour le moment.</p>
+        <a href="{% url 'course_catalog' %}" class="btn-primary">Découvrir les cours</a>
+    </div>
+    {% endif %}
+
+    <!-- Certificats -->
+    {% if certificates %}
+    <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i data-lucide="award" class="w-5 h-5 text-brand-orange-500"></i>
+        Mes certificats
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        {% for cert in certificates %}
+        <div class="bg-gradient-to-r from-orange-50 to-yellow-50 rounded-xl border border-orange-200 p-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 bg-brand-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="award" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="font-semibold text-gray-900 text-sm">{{ cert.course.title }}</p>
+                    <p class="text-xs text-gray-500">N° {{ cert.certificate_id }} — {{ cert.issued_at|date:"d/m/Y" }}</p>
+                    <div class="flex gap-2 mt-2">
+                        <a href="{% url 'view_certificate' cert.certificate_id %}" class="text-xs text-brand-green-500 hover:underline">Voir</a>
+                        <a href="{% url 'download_certificate' cert.certificate_id %}" class="text-xs text-brand-orange-500 hover:underline">Télécharger</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Lien devenir formateur -->
+    {% if not user.is_formateur and not user.bio|truncatewords:1 == "[CANDIDATURE..." %}
+    <div class="bg-gray-50 rounded-xl border border-gray-200 p-6 text-center">
+        <p class="text-gray-600 mb-3">Vous avez des connaissances à partager ?</p>
+        <a href="{% url 'apply_instructor' %}" class="btn-outline text-sm">Devenir formateur</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
